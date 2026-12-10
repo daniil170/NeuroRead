@@ -4,6 +4,7 @@ import type {
   ConceptNode,
   MicroCard,
   QuizQuestion,
+  RecallQuest,
 } from "@/types/reader";
 
 const STOP_WORDS = new Set([
@@ -226,4 +227,78 @@ export function generateFallbackConceptMap(
     nodes,
     edges,
   };
+}
+
+/**
+ * Extracts 3 high-signal takeaway sentences for the 10-second TL;DR bar.
+ */
+export function generateFallbackTakeaways(text: string): string[] {
+  const sentences = splitIntoSentences(text);
+  if (sentences.length <= 3) {
+    return sentences;
+  }
+  const first = sentences[0];
+  const mid = sentences[Math.floor(sentences.length / 2)];
+  const last = sentences[sentences.length - 1];
+  return [first, mid, last];
+}
+
+/**
+ * Generates 3 varied Active Recall Quests (Conclusion, Sequence, True/Myth)
+ * from any reading passage when LLM API keys are not configured.
+ */
+export function generateFallbackRecallQuests(
+  title: string,
+  text: string
+): RecallQuest[] {
+  const sentences = splitIntoSentences(text);
+  const terms = extractKeyTerms(text, 5);
+  const mainTerm = terms[0] ?? title;
+  const secondaryTerm = terms[1] ?? "core mechanism";
+
+  const first = sentences[0] ?? `${title} introduces ${mainTerm}.`;
+  const mid =
+    sentences[Math.floor(sentences.length / 2)] ??
+    `${mainTerm} interacts directly with ${secondaryTerm}.`;
+  const last =
+    sentences[sentences.length - 1] ??
+    `Understanding ${mainTerm} anchors long-term retention.`;
+
+  const shorten = (s: string, max = 92) =>
+    s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s;
+
+  return [
+    {
+      id: "quest-conclusion",
+      type: "conclusion",
+      prompt: `Choose the best takeaway summarizing "${title}":`,
+      options: [
+        shorten(last, 110),
+        `${mainTerm} operates in complete isolation without affecting ${secondaryTerm}.`,
+        `The passage concludes that memorizing isolated facts beats structured understanding.`,
+      ],
+      correctIndex: 0,
+      explanation: `The passage directly builds toward this synthesis: "${shorten(last, 120)}"`,
+    },
+    {
+      id: "quest-sequence",
+      type: "sequence",
+      prompt: "Assemble these 3 moments from the reading in their logical order:",
+      correctOrder: [
+        shorten(first, 88),
+        shorten(mid, 88),
+        shorten(last, 88),
+      ],
+      explanation:
+        "Following the opening premise → core mechanism → final synthesis locks the mental model into memory.",
+    },
+    {
+      id: "quest-true-myth",
+      type: "true-myth",
+      prompt: "True or Myth Blitz:",
+      statement: `${mainTerm} plays a central, active role alongside ${secondaryTerm} in "${title}".`,
+      isTrue: true,
+      explanation: `True! Both "${mainTerm}" and "${secondaryTerm}" are recurring core concepts across this passage.`,
+    },
+  ];
 }

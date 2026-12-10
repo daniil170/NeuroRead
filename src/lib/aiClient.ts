@@ -1,4 +1,8 @@
-import { generateFallbackConceptMap } from "@/lib/textChunker";
+import {
+  generateFallbackConceptMap,
+  generateFallbackRecallQuests,
+  generateFallbackTakeaways,
+} from "@/lib/textChunker";
 import type {
   AiExplainResponse,
   AiRequestPayload,
@@ -77,6 +81,25 @@ export async function requestAiAssist(
           payload.title ?? "Concept Map",
           payload.fullText ?? ""
         ),
+      };
+    }
+
+    if (payload.action === "recall-quests") {
+      return {
+        mode: "fallback",
+        provider: "local",
+        quests: generateFallbackRecallQuests(
+          payload.title ?? "Study Passage",
+          payload.fullText ?? ""
+        ),
+      };
+    }
+
+    if (payload.action === "tldr") {
+      return {
+        mode: "fallback",
+        provider: "local",
+        takeaways: generateFallbackTakeaways(payload.fullText ?? ""),
       };
     }
 

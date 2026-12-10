@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { DEMO_SAMPLES } from "@/data/demoSamples";
 import {
   generateFallbackConceptMap,
+  generateFallbackRecallQuests,
+  generateFallbackTakeaways,
   splitIntoSentences,
 } from "@/lib/textChunker";
 import type {
@@ -9,6 +11,7 @@ import type {
   AiRequestPayload,
   ConceptGraph,
   GlossaryEntry,
+  RecallQuest,
   TargetLanguage,
 } from "@/types/reader";
 
@@ -201,6 +204,42 @@ function tryParseConceptGraph(
   }
 }
 
+function tryParseQuests(rawText: string): RecallQuest[] | null {
+  const arrMatch = rawText.match(/\[[\s\S]*\]/);
+  if (!arrMatch) return null;
+  try {
+    const parsed = JSON.parse(arrMatch[0]) as RecallQuest[];
+    if (!Array.isArray(parsed) || parsed.length === 0) return null;
+    const valid = parsed.filter(
+      (q) =>
+        q &&
+        typeof q.prompt === "string" &&
+        typeof q.explanation === "string" &&
+        (q.type === "conclusion" ||
+          q.type === "sequence" ||
+          q.type === "true-myth")
+    );
+    return valid.length > 0 ? valid.slice(0, 3) : null;
+  } catch {
+    return null;
+  }
+}
+
+function tryParseTakeaways(rawText: string): string[] | null {
+  const arrMatch = rawText.match(/\[[\s\S]*\]/);
+  if (!arrMatch) return null;
+  try {
+    const parsed = JSON.parse(arrMatch[0]) as unknown[];
+    if (!Array.isArray(parsed)) return null;
+    const lines = parsed
+      .map((item) => String(item).trim())
+      .filter((item) => item.length > 8);
+    return lines.length >= 2 ? lines.slice(0, 3) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as AiRequestPayload;
@@ -275,6 +314,52 @@ export async function POST(request: Request) {
         conceptMap: generateFallbackConceptMap(title, fullText),
       };
       return NextResponse.json(response);
+    }
+
+    if (action === "recall-quests") {
+      const prompt = `Create 3 short active-recall challenges for "${title}" as a JSON array with:
+1) {"id":"q1","type":"conclusion","prompt":"...","options":["...","...","..."],"correctIndex":0,"explanation":"..."}
+2) {"id":"q2","type":"sequence","prompt":"Order these 3 steps:","correctOrder":["step 1","step 2","step 3"],"explanation":"..."}
+3) {"id":"q3","type":"true-myth","prompt":"True or Myth:","statement":"...","isTrue":true,"explanation":"..."}
+Return ONLY valid JSON array. Text:\n${fullText}`;
+      const llm = await runLlm(prompt);
+      if (llm) {
+        const parsed = tryParseQuests(llm.text);
+        if (parsed) {
+          return NextResponse.json({
+            mode: "ai",
+            provider: llm.provider,
+            quests: parsed,
+          } satisfies AiExplainResponse);
+        }
+      }
+
+      return NextResponse.json({
+        mode: "fallback",
+        provider: "local",
+        quests: generateFallbackRecallQuests(title, fullText),
+      } satisfies AiExplainResponse);
+    }
+
+    if (action === "tldr") {
+      const prompt = `Summarize "${title}" into exactly 3 ultra-clear bullet takeaways for an ADHD student (1 short sentence each). Return ONLY a JSON array of 3 strings. Text:\n${fullText}`;
+      const llm = await runLlm(prompt);
+      if (llm) {
+        const parsed = tryParseTakeaways(llm.text);
+        if (parsed) {
+          return NextResponse.json({
+            mode: "ai",
+            provider: llm.provider,
+            takeaways: parsed,
+          } satisfies AiExplainResponse);
+        }
+      }
+
+      return NextResponse.json({
+        mode: "fallback",
+        provider: "local",
+        takeaways: generateFallbackTakeaways(fullText),
+      } satisfies AiExplainResponse);
     }
 
     return NextResponse.json({ error: "Unsupported action." }, { status: 400 });

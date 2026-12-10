@@ -88,7 +88,37 @@ export interface ReaderDocument {
   glossary: Record<string, GlossaryEntry>;
 }
 
-export type AiActionType = "eli12" | "translate" | "concept-map";
+export type RecallQuest =
+  | {
+      id: string;
+      type: "conclusion";
+      prompt: string;
+      options: string[];
+      correctIndex: number;
+      explanation: string;
+    }
+  | {
+      id: string;
+      type: "sequence";
+      prompt: string;
+      correctOrder: string[];
+      explanation: string;
+    }
+  | {
+      id: string;
+      type: "true-myth";
+      prompt: string;
+      statement: string;
+      isTrue: boolean;
+      explanation: string;
+    };
+
+export type AiActionType =
+  | "eli12"
+  | "translate"
+  | "concept-map"
+  | "recall-quests"
+  | "tldr";
 
 export interface AiRequestPayload {
   action: AiActionType;
@@ -105,4 +135,6 @@ export interface AiExplainResponse {
   explanation?: string;
   translation?: string;
   conceptMap?: ConceptGraph;
+  quests?: RecallQuest[];
+  takeaways?: string[];
 }
