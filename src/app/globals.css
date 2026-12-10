@@ -99,6 +99,9 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
   body,
   .nr-theme-transition {
     transition:

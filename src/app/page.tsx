@@ -1,12 +1,21 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { BookOpenCheck, Layers, Moon, Network, Sun } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpenCheck,
+  Layers,
+  Moon,
+  Network,
+  Sun,
+} from "lucide-react";
 import { NeuroReadLogo } from "@/components/brand/NeuroReadLogo";
 import { AdhdCardDeck } from "@/components/modes/AdhdCardDeck";
 import { ConceptMap } from "@/components/modes/ConceptMap";
 import { StandardView } from "@/components/modes/StandardView";
 import { HeroLanding } from "@/components/onboarding/HeroLanding";
+import { IntroSplash } from "@/components/onboarding/IntroSplash";
 import { AudioPlayer } from "@/components/reader/AudioPlayer";
 import {
   TermPopover,
@@ -38,7 +47,15 @@ const DEFAULT_SETTINGS: AccessibilitySettings = {
   targetLanguage: "Spanish",
 };
 
+const LANDING_NAV_LINKS = [
+  { href: "#who-its-for", label: "Who it's for" },
+  { href: "#how-it-works", label: "How it works" },
+  { href: "#features", label: "Features" },
+  { href: "#guide", label: "Guide" },
+];
+
 export default function Home() {
+  const [showIntro, setShowIntro] = useState(true);
   const [showLanding, setShowLanding] = useState(true);
   const [settings, setSettings] =
     useState<AccessibilitySettings>(DEFAULT_SETTINGS);
@@ -59,6 +76,15 @@ export default function Home() {
     document.documentElement.setAttribute("data-reader-theme", settings.theme);
   }, [settings.theme]);
 
+  const handleIntroComplete = useCallback(() => {
+    try {
+      sessionStorage.setItem("neuroread-intro-seen", "1");
+    } catch {
+      // Ignore storage access errors in restricted contexts
+    }
+    setShowIntro(false);
+  }, []);
+
   const handleSelectDocument = (doc: ReaderDocument) => {
     setActiveDoc(doc);
     setAdhdCardIndex(0);
@@ -75,6 +101,13 @@ export default function Home() {
     handleSelectDocument(doc);
     setMode(initialMode);
     setShowLanding(false);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+
+  const handleReturnHome = () => {
+    setShowLanding(true);
+    setTermLookup(null);
+    window.scrollTo({ top: 0, behavior: "auto" });
   };
 
   const handlePdfUpload = async (file: File) => {
@@ -84,6 +117,7 @@ export default function Home() {
       const parsedDoc = await parsePdfToDocument(file);
       handleSelectDocument(parsedDoc);
       setShowLanding(false);
+      window.scrollTo({ top: 0, behavior: "auto" });
     } catch (err) {
       setPdfError(
         err instanceof Error ? err.message : "Failed to parse PDF file."
@@ -149,39 +183,57 @@ export default function Home() {
 
   return (
     <div className="nr-theme-transition min-h-screen bg-[var(--nr-bg)] text-[var(--nr-ink)]">
+      <IntroSplash visible={showIntro} onComplete={handleIntroComplete} />
+
       <a
         href="#main-reader"
-        className="visually-hidden fixed left-4 top-4 z-50 rounded-lg bg-[var(--nr-accent)] px-4 py-2 text-sm font-semibold text-white"
+        className="visually-hidden fixed left-4 top-4 z-50 rounded-lg bg-[var(--nr-accent)] px-4 py-2 text-sm font-semibold text-[var(--nr-accent-ink)]"
       >
-        Skip to reading workspace
+        Skip to content
       </a>
 
-      {/* Header */}
-      <header className="border-b border-[var(--nr-border)] bg-[var(--nr-surface)]/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+      {/* Sticky Glass Header */}
+      <header className="sticky top-0 z-40 border-b border-[var(--nr-border)] bg-[var(--nr-bg)]/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <button
             type="button"
-            onClick={() => setShowLanding(true)}
+            onClick={handleReturnHome}
             aria-label="NeuroRead home"
-            className="flex items-center gap-3 text-left cursor-pointer rounded-xl p-1 -ml-1 hover:opacity-90 transition-opacity"
+            className="flex items-center gap-2.5 text-left cursor-pointer rounded-xl p-1 -ml-1 hover:opacity-90 transition-opacity"
           >
-            <NeuroReadLogo size={38} className="text-[var(--nr-ink)]" />
+            <NeuroReadLogo size={34} className="text-[var(--nr-ink)]" />
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-base font-bold tracking-tight">
                   NeuroRead
                 </span>
-                <span className="rounded-full border border-[var(--nr-border)] bg-[var(--nr-card)] px-2 py-0.5 text-[11px] font-medium text-[var(--nr-muted)]">
+                <span className="hidden sm:inline-block rounded-full border border-[var(--nr-border)] bg-[var(--nr-surface)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--nr-muted)]">
                   Adaptive Studio
                 </span>
               </div>
-              <p className="text-xs text-[var(--nr-muted)]">
-                Dyslexia, ADHD &amp; multilingual study companion
-              </p>
             </div>
           </button>
 
+          {/* Landing Anchor Navigation */}
+          {showLanding && (
+            <nav
+              aria-label="Landing sections"
+              className="hidden md:flex items-center gap-6 text-xs font-medium text-[var(--nr-muted)]"
+            >
+              {LANDING_NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="hover:text-[var(--nr-ink)] transition-colors"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+          )}
+
           <div className="flex flex-wrap items-center gap-2">
+            {/* Global Theme Toggle (Dark / Cream) */}
             <button
               type="button"
               aria-pressed={settings.theme === "dark"}
@@ -196,61 +248,79 @@ export default function Home() {
                   theme: prev.theme === "dark" ? "cream" : "dark",
                 }))
               }
-              className="inline-flex min-h-[2.35rem] items-center gap-1.5 rounded-xl border border-[var(--nr-border)] bg-[var(--nr-card)] px-3 py-1.5 text-xs font-medium text-[var(--nr-muted)] hover:border-[var(--nr-accent)] hover:text-[var(--nr-ink)] cursor-pointer transition-colors"
+              className="inline-flex min-h-[2.25rem] items-center gap-1.5 rounded-xl border border-[var(--nr-border)] bg-[var(--nr-card)] px-3 py-1.5 text-xs font-medium text-[var(--nr-muted)] hover:border-[var(--nr-accent)] hover:text-[var(--nr-ink)] cursor-pointer transition-colors"
             >
               {settings.theme === "dark" ? (
                 <>
-                  <Sun className="h-3.5 w-3.5 text-[var(--nr-accent)]" aria-hidden="true" />
+                  <Sun
+                    className="h-3.5 w-3.5 text-[var(--nr-accent)]"
+                    aria-hidden="true"
+                  />
                   <span className="hidden sm:inline">Cream</span>
                 </>
               ) : (
                 <>
-                  <Moon className="h-3.5 w-3.5 text-[var(--nr-accent)]" aria-hidden="true" />
+                  <Moon
+                    className="h-3.5 w-3.5 text-[var(--nr-accent)]"
+                    aria-hidden="true"
+                  />
                   <span className="hidden sm:inline">Dark</span>
                 </>
               )}
             </button>
 
             {!showLanding ? (
-              <nav aria-label="Reading modes" className="flex items-center gap-1.5">
-                {(
-                  [
-                    { id: "standard", label: "Reader", icon: BookOpenCheck },
-                    { id: "adhd", label: "ADHD Cards", icon: Layers },
-                    { id: "map", label: "Visual Map", icon: Network },
-                  ] as const
-                ).map(({ id, label, icon: Icon }) => {
-                  const active = mode === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => {
-                        setMode(id);
-                        setActiveSentenceIndex(null);
-                        setActiveWordCharOffset(null);
-                        setTermLookup(null);
-                      }}
-                      className={`inline-flex min-h-[2.35rem] items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-semibold cursor-pointer transition-colors ${
-                        active
-                          ? "border-[var(--nr-accent)] bg-[var(--nr-accent)] text-[var(--nr-accent-ink)] shadow-sm"
-                          : "border-[var(--nr-border)] bg-[var(--nr-card)] text-[var(--nr-muted)] hover:text-[var(--nr-ink)]"
-                      }`}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                      <span>{label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
+              <>
+                <button
+                  type="button"
+                  onClick={handleReturnHome}
+                  className="inline-flex min-h-[2.25rem] items-center gap-1 rounded-xl border border-[var(--nr-border)] bg-[var(--nr-surface)] px-3 py-1.5 text-xs font-medium text-[var(--nr-muted)] hover:border-[var(--nr-accent)] hover:text-[var(--nr-ink)] cursor-pointer transition-colors"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Overview</span>
+                </button>
+
+                <nav aria-label="Reading modes" className="flex items-center gap-1.5">
+                  {(
+                    [
+                      { id: "standard", label: "Reader", icon: BookOpenCheck },
+                      { id: "adhd", label: "ADHD Cards", icon: Layers },
+                      { id: "map", label: "Visual Map", icon: Network },
+                    ] as const
+                  ).map(({ id, label, icon: Icon }) => {
+                    const active = mode === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setMode(id);
+                          setActiveSentenceIndex(null);
+                          setActiveWordCharOffset(null);
+                          setTermLookup(null);
+                        }}
+                        className={`inline-flex min-h-[2.25rem] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+                          active
+                            ? "border-[var(--nr-accent)] bg-[var(--nr-accent)] text-[var(--nr-accent-ink)] shadow-sm"
+                            : "border-[var(--nr-border)] bg-[var(--nr-card)] text-[var(--nr-muted)] hover:text-[var(--nr-ink)]"
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+              </>
             ) : (
               <button
                 type="button"
                 onClick={() => handleLaunchDemo(DEMO_SAMPLES[0], "standard")}
-                className="inline-flex min-h-[2.35rem] items-center gap-1.5 rounded-xl bg-[var(--nr-accent)] px-4 py-1.5 text-xs sm:text-sm font-semibold text-[var(--nr-accent-ink)] hover:opacity-90 cursor-pointer"
+                className="inline-flex min-h-[2.25rem] items-center gap-1.5 rounded-xl bg-[var(--nr-accent)] px-4 py-1.5 text-xs sm:text-sm font-semibold text-[var(--nr-accent-ink)] hover:opacity-90 cursor-pointer"
               >
-                Launch Instant Demo
+                Open Workspace
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -283,7 +353,7 @@ export default function Home() {
 
             <FocusTimerBar />
 
-            <div className="sticky top-3 z-30 space-y-2.5">
+            <div className="sticky top-[4.25rem] z-30 space-y-2.5">
               <AccessibilityToolbar settings={settings} onChange={setSettings} />
               {mode !== "map" && (
                 <AudioPlayer
