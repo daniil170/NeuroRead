@@ -9,6 +9,7 @@
   --nr-muted: #4b5563;
   --nr-border: #e2e8f0;
   --nr-accent: #4338ca;
+  --nr-accent-ink: #ffffff;
   --nr-accent-soft: #eef2ff;
   --nr-ruler-scrim: rgba(15, 23, 42, 0.24);
   --nr-ruler-highlight: rgba(99, 102, 241, 0.08);
@@ -24,6 +25,7 @@
   --nr-muted: #4b5563;
   --nr-border: #e2e8f0;
   --nr-accent: #4338ca;
+  --nr-accent-ink: #ffffff;
   --nr-accent-soft: #eef2ff;
   --nr-ruler-scrim: rgba(15, 23, 42, 0.22);
   --nr-ruler-highlight: rgba(67, 56, 202, 0.07);

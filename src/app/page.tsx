@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { BookOpenCheck, BrainCircuit, Layers, Network } from "lucide-react";
+import { BookOpenCheck, Layers, Network } from "lucide-react";
+import { NeuroReadLogo } from "@/components/brand/NeuroReadLogo";
 import { AdhdCardDeck } from "@/components/modes/AdhdCardDeck";
 import { ConceptMap } from "@/components/modes/ConceptMap";
 import { StandardView } from "@/components/modes/StandardView";
+import { HeroLanding } from "@/components/onboarding/HeroLanding";
 import { AudioPlayer } from "@/components/reader/AudioPlayer";
 import {
   TermPopover,
@@ -35,6 +37,7 @@ const DEFAULT_SETTINGS: AccessibilitySettings = {
 };
 
 export default function Home() {
+  const [showLanding, setShowLanding] = useState(true);
   const [settings, setSettings] =
     useState<AccessibilitySettings>(DEFAULT_SETTINGS);
   const [activeDoc, setActiveDoc] = useState<ReaderDocument>(DEMO_SAMPLES[0]);
@@ -63,12 +66,22 @@ export default function Home() {
     setPdfError(null);
   };
 
+  const handleLaunchDemo = (
+    doc: ReaderDocument,
+    initialMode: ReaderMode = "standard"
+  ) => {
+    handleSelectDocument(doc);
+    setMode(initialMode);
+    setShowLanding(false);
+  };
+
   const handlePdfUpload = async (file: File) => {
     setPdfLoading(true);
     setPdfError(null);
     try {
       const parsedDoc = await parsePdfToDocument(file);
       handleSelectDocument(parsedDoc);
+      setShowLanding(false);
     } catch (err) {
       setPdfError(
         err instanceof Error ? err.message : "Failed to parse PDF file."
@@ -142,58 +155,72 @@ export default function Home() {
       </a>
 
       {/* Header */}
-      <header className="border-b border-[var(--nr-border)] bg-[var(--nr-surface)]/75 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--nr-accent)] text-white shadow-sm">
-              <BrainCircuit className="h-5 w-5" aria-hidden="true" />
-            </div>
+      <header className="border-b border-[var(--nr-border)] bg-[var(--nr-surface)]/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <button
+            type="button"
+            onClick={() => setShowLanding(true)}
+            aria-label="NeuroRead home"
+            className="flex items-center gap-3 text-left cursor-pointer rounded-xl p-1 -ml-1 hover:opacity-90 transition-opacity"
+          >
+            <NeuroReadLogo size={38} className="text-[var(--nr-ink)]" />
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight">NeuroRead</h1>
+                <span className="text-base font-bold tracking-tight">
+                  NeuroRead
+                </span>
                 <span className="rounded-full border border-[var(--nr-border)] bg-[var(--nr-card)] px-2 py-0.5 text-[11px] font-medium text-[var(--nr-muted)]">
-                  Adaptive Study Studio
+                  Adaptive Studio
                 </span>
               </div>
               <p className="text-xs text-[var(--nr-muted)]">
-                Built for dyslexia, ADHD focus, and multilingual comprehension
+                Dyslexia, ADHD &amp; multilingual study companion
               </p>
             </div>
-          </div>
+          </button>
 
-          {/* Mode tabs */}
-          <nav aria-label="Reading modes" className="flex items-center gap-1.5">
-            {(
-              [
-                { id: "standard", label: "Reader", icon: BookOpenCheck },
-                { id: "adhd", label: "ADHD Cards", icon: Layers },
-                { id: "map", label: "Visual Map", icon: Network },
-              ] as const
-            ).map(({ id, label, icon: Icon }) => {
-              const active = mode === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setMode(id);
-                    setActiveSentenceIndex(null);
-                    setActiveWordCharOffset(null);
-                    setTermLookup(null);
-                  }}
-                  className={`inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-semibold cursor-pointer transition-colors ${
-                    active
-                      ? "border-[var(--nr-accent)] bg-[var(--nr-accent)] text-white shadow-sm"
-                      : "border-[var(--nr-border)] bg-[var(--nr-card)] text-[var(--nr-muted)] hover:text-[var(--nr-ink)]"
-                  }`}
-                >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
-          </nav>
+          {!showLanding ? (
+            <nav aria-label="Reading modes" className="flex items-center gap-1.5">
+              {(
+                [
+                  { id: "standard", label: "Reader", icon: BookOpenCheck },
+                  { id: "adhd", label: "ADHD Cards", icon: Layers },
+                  { id: "map", label: "Visual Map", icon: Network },
+                ] as const
+              ).map(({ id, label, icon: Icon }) => {
+                const active = mode === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setMode(id);
+                      setActiveSentenceIndex(null);
+                      setActiveWordCharOffset(null);
+                      setTermLookup(null);
+                    }}
+                    className={`inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-semibold cursor-pointer transition-colors ${
+                      active
+                        ? "border-[var(--nr-accent)] bg-[var(--nr-accent)] text-[var(--nr-accent-ink)] shadow-sm"
+                        : "border-[var(--nr-border)] bg-[var(--nr-card)] text-[var(--nr-muted)] hover:text-[var(--nr-ink)]"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          ) : (
+            <button
+              type="button"
+              onClick={() => handleLaunchDemo(DEMO_SAMPLES[0], "standard")}
+              className="inline-flex min-h-[2.35rem] items-center gap-1.5 rounded-xl bg-[var(--nr-accent)] px-4 py-1.5 text-xs sm:text-sm font-semibold text-[var(--nr-accent-ink)] hover:opacity-90 cursor-pointer"
+            >
+              Launch Instant Demo
+            </button>
+          )}
         </div>
       </header>
 
@@ -202,63 +229,75 @@ export default function Home() {
         tabIndex={-1}
         className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-8"
       >
-        <DocumentPicker
-          demos={DEMO_SAMPLES}
-          activeDocId={activeDoc.id}
-          onSelectDocument={handleSelectDocument}
-          onPdfFileSelected={handlePdfUpload}
-          pdfLoading={pdfLoading}
-          pdfError={pdfError}
-        />
-
-        <div className="sticky top-3 z-30 space-y-2.5">
-          <AccessibilityToolbar settings={settings} onChange={setSettings} />
-          {mode !== "map" && (
-            <AudioPlayer
-              key={`${activeDoc.id}-${mode}-${mode === "adhd" ? adhdCardIndex : "all"}`}
-              sentences={ttsSentences}
-              rate={settings.speechRate}
-              onRateChange={(r) => setSettings({ ...settings, speechRate: r })}
-              onActiveChange={handleActiveSpeechChange}
-              contextLabel={
-                mode === "adhd" ? `Card ${adhdCardIndex + 1}` : "Full text"
-              }
+        {showLanding ? (
+          <HeroLanding
+            demos={DEMO_SAMPLES}
+            onLaunchDemo={handleLaunchDemo}
+            onPdfFileSelected={handlePdfUpload}
+            pdfLoading={pdfLoading}
+            pdfError={pdfError}
+          />
+        ) : (
+          <>
+            <DocumentPicker
+              demos={DEMO_SAMPLES}
+              activeDocId={activeDoc.id}
+              onSelectDocument={handleSelectDocument}
+              onPdfFileSelected={handlePdfUpload}
+              pdfLoading={pdfLoading}
+              pdfError={pdfError}
             />
-          )}
-        </div>
 
-        <div onMouseUp={mode !== "map" ? handleReaderMouseUp : undefined}>
-          {mode === "standard" && (
-            <StandardView
-              document={activeDoc}
-              settings={settings}
-              activeSentenceIndex={activeSentenceIndex}
-              activeWordCharOffset={activeWordCharOffset}
-              onWordClick={handleWordClick}
-            />
-          )}
+            <div className="sticky top-3 z-30 space-y-2.5">
+              <AccessibilityToolbar settings={settings} onChange={setSettings} />
+              {mode !== "map" && (
+                <AudioPlayer
+                  key={`${activeDoc.id}-${mode}-${mode === "adhd" ? adhdCardIndex : "all"}`}
+                  sentences={ttsSentences}
+                  rate={settings.speechRate}
+                  onRateChange={(r) => setSettings({ ...settings, speechRate: r })}
+                  onActiveChange={handleActiveSpeechChange}
+                  contextLabel={
+                    mode === "adhd" ? `Card ${adhdCardIndex + 1}` : "Full text"
+                  }
+                />
+              )}
+            </div>
 
-          {mode === "adhd" && (
-            <AdhdCardDeck
-              key={activeDoc.id}
-              document={activeDoc}
-              settings={settings}
-              activeCardIndex={adhdCardIndex}
-              onCardIndexChange={setAdhdCardIndex}
-              activeSentenceIndex={activeSentenceIndex}
-              activeWordCharOffset={activeWordCharOffset}
-              onWordClick={handleWordClick}
-            />
-          )}
+            <div onMouseUp={mode !== "map" ? handleReaderMouseUp : undefined}>
+              {mode === "standard" && (
+                <StandardView
+                  document={activeDoc}
+                  settings={settings}
+                  activeSentenceIndex={activeSentenceIndex}
+                  activeWordCharOffset={activeWordCharOffset}
+                  onWordClick={handleWordClick}
+                />
+              )}
 
-          {mode === "map" && (
-            <ConceptMap
-              key={activeDoc.id}
-              document={activeDoc}
-              onUpdateConceptMap={handleUpdateConceptMap}
-            />
-          )}
-        </div>
+              {mode === "adhd" && (
+                <AdhdCardDeck
+                  key={activeDoc.id}
+                  document={activeDoc}
+                  settings={settings}
+                  activeCardIndex={adhdCardIndex}
+                  onCardIndexChange={setAdhdCardIndex}
+                  activeSentenceIndex={activeSentenceIndex}
+                  activeWordCharOffset={activeWordCharOffset}
+                  onWordClick={handleWordClick}
+                />
+              )}
+
+              {mode === "map" && (
+                <ConceptMap
+                  key={activeDoc.id}
+                  document={activeDoc}
+                  onUpdateConceptMap={handleUpdateConceptMap}
+                />
+              )}
+            </div>
+          </>
+        )}
       </main>
 
       <TermPopover
