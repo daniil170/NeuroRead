@@ -1,11 +1,14 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { BookOpenCheck, BrainCircuit, Layers, Network } from "lucide-react";
+import { AdhdCardDeck } from "@/components/modes/AdhdCardDeck";
 import { StandardView } from "@/components/modes/StandardView";
+import { AudioPlayer } from "@/components/reader/AudioPlayer";
 import { AccessibilityToolbar } from "@/components/toolbar/AccessibilityToolbar";
 import { DocumentPicker } from "@/components/toolbar/DocumentPicker";
 import { DEMO_SAMPLES } from "@/data/demoSamples";
+import { splitIntoSentences } from "@/lib/textChunker";
 import type {
   AccessibilitySettings,
   ReaderDocument,
@@ -29,10 +32,41 @@ export default function Home() {
     useState<AccessibilitySettings>(DEFAULT_SETTINGS);
   const [activeDoc, setActiveDoc] = useState<ReaderDocument>(DEMO_SAMPLES[0]);
   const [mode, setMode] = useState<ReaderMode>("standard");
+  const [adhdCardIndex, setAdhdCardIndex] = useState(0);
+  const [activeSentenceIndex, setActiveSentenceIndex] = useState<number | null>(
+    null
+  );
+  const [activeWordCharOffset, setActiveWordCharOffset] = useState<
+    number | null
+  >(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-reader-theme", settings.theme);
   }, [settings.theme]);
+
+  const handleSelectDocument = (doc: ReaderDocument) => {
+    setActiveDoc(doc);
+    setAdhdCardIndex(0);
+    setActiveSentenceIndex(null);
+    setActiveWordCharOffset(null);
+  };
+
+  const handleActiveSpeechChange = useCallback(
+    (sentenceIdx: number | null, wordOffset: number | null) => {
+      setActiveSentenceIndex(sentenceIdx);
+      setActiveWordCharOffset(wordOffset);
+    },
+    []
+  );
+
+  const ttsSentences = useMemo(() => {
+    if (mode === "adhd") {
+      return activeDoc.cards[adhdCardIndex]?.sentences ?? [];
+    }
+    return activeDoc.content
+      .split(/\n{2,}/)
+      .flatMap((p) => splitIntoSentences(p.trim()));
+  }, [mode, activeDoc, adhdCardIndex]);
 
   return (
     <div className="nr-theme-transition min-h-screen bg-[var(--nr-bg)] text-[var(--nr-ink)]">
@@ -78,7 +112,11 @@ export default function Home() {
                   key={id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setMode(id)}
+                  onClick={() => {
+                    setMode(id);
+                    setActiveSentenceIndex(null);
+                    setActiveWordCharOffset(null);
+                  }}
                   className={`inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-semibold cursor-pointer transition-colors ${
                     active
                       ? "border-[var(--nr-accent)] bg-[var(--nr-accent)] text-white shadow-sm"
@@ -97,26 +135,49 @@ export default function Home() {
       <main
         id="main-reader"
         tabIndex={-1}
-        className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8"
+        className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-8"
       >
         <DocumentPicker
           demos={DEMO_SAMPLES}
           activeDocId={activeDoc.id}
-          onSelectDocument={setActiveDoc}
+          onSelectDocument={handleSelectDocument}
         />
 
-        <div className="sticky top-3 z-30">
+        <div className="sticky top-3 z-30 space-y-2.5">
           <AccessibilityToolbar settings={settings} onChange={setSettings} />
+          {mode !== "map" && (
+            <AudioPlayer
+              key={`${activeDoc.id}-${mode}-${mode === "adhd" ? adhdCardIndex : "all"}`}
+              sentences={ttsSentences}
+              rate={settings.speechRate}
+              onRateChange={(r) => setSettings({ ...settings, speechRate: r })}
+              onActiveChange={handleActiveSpeechChange}
+              contextLabel={
+                mode === "adhd" ? `Card ${adhdCardIndex + 1}` : "Full text"
+              }
+            />
+          )}
         </div>
 
         {mode === "standard" && (
-          <StandardView document={activeDoc} settings={settings} />
+          <StandardView
+            document={activeDoc}
+            settings={settings}
+            activeSentenceIndex={activeSentenceIndex}
+            activeWordCharOffset={activeWordCharOffset}
+          />
         )}
 
         {mode === "adhd" && (
-          <div className="rounded-2xl border border-[var(--nr-border)] bg-[var(--nr-card)] p-8 text-center text-sm text-[var(--nr-muted)]">
-            ADHD Micro-Card Deck &amp; Synced TTS are coming in the next step.
-          </div>
+          <AdhdCardDeck
+            key={activeDoc.id}
+            document={activeDoc}
+            settings={settings}
+            activeCardIndex={adhdCardIndex}
+            onCardIndexChange={setAdhdCardIndex}
+            activeSentenceIndex={activeSentenceIndex}
+            activeWordCharOffset={activeWordCharOffset}
+          />
         )}
 
         {mode === "map" && (
