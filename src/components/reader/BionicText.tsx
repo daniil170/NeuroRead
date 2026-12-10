@@ -105,7 +105,7 @@ export function BionicText({
                 : ""
             } ${
               isSpokenWord
-                ? "rounded-sm bg-[var(--nr-accent)] text-white px-0.5"
+                ? "rounded-sm bg-[var(--nr-accent)] text-[var(--nr-accent-ink)] px-0.5"
                 : ""
             }`}
           >

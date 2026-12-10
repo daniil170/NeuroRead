@@ -173,7 +173,7 @@ export function TermPopover({
           onClick={() => setTab("eli12")}
           className={`inline-flex min-h-[2rem] flex-1 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold cursor-pointer ${
             tab === "eli12"
-              ? "border-[var(--nr-accent)] bg-[var(--nr-accent)] text-white"
+              ? "border-[var(--nr-accent)] bg-[var(--nr-accent)] text-[var(--nr-accent-ink)]"
               : "border-[var(--nr-border)] bg-[var(--nr-surface)] text-[var(--nr-muted)] hover:text-[var(--nr-ink)]"
           }`}
         >
@@ -187,7 +187,7 @@ export function TermPopover({
           onClick={() => setTab("translate")}
           className={`inline-flex min-h-[2rem] flex-1 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold cursor-pointer ${
             tab === "translate"
-              ? "border-[var(--nr-accent)] bg-[var(--nr-accent)] text-white"
+              ? "border-[var(--nr-accent)] bg-[var(--nr-accent)] text-[var(--nr-accent-ink)]"
               : "border-[var(--nr-border)] bg-[var(--nr-surface)] text-[var(--nr-muted)] hover:text-[var(--nr-ink)]"
           }`}
         >

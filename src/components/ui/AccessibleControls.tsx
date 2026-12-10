@@ -30,7 +30,7 @@ export function ToggleButton({
       onClick={onToggle}
       className={`inline-flex min-h-[2.5rem] items-center gap-2 rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
         pressed
-          ? "border-[var(--nr-accent)] bg-[var(--nr-accent)] text-white shadow-sm"
+          ? "border-[var(--nr-accent)] bg-[var(--nr-accent)] text-[var(--nr-accent-ink)] shadow-sm"
           : "border-[var(--nr-border)] bg-[var(--nr-card)] text-[var(--nr-ink)] hover:border-[var(--nr-accent)]/50"
       } ${className}`}
     >

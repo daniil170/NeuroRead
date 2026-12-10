@@ -34,9 +34,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-reader-theme="dark"
       className={`${plusJakarta.variable} ${lexend.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col selection:bg-indigo-500/25">
+      <body className="min-h-full flex flex-col selection:bg-[var(--nr-accent-soft)] selection:text-[var(--nr-ink)]">
         {children}
       </body>
     </html>

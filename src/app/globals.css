@@ -1,34 +1,40 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light dark;
-  --nr-bg: #ffffff;
-  --nr-surface: #f8fafc;
-  --nr-card: #ffffff;
-  --nr-ink: #111827;
-  --nr-muted: #4b5563;
-  --nr-border: #e2e8f0;
-  --nr-accent: #4338ca;
-  --nr-accent-ink: #ffffff;
-  --nr-accent-soft: #eef2ff;
-  --nr-ruler-scrim: rgba(15, 23, 42, 0.24);
-  --nr-ruler-highlight: rgba(99, 102, 241, 0.08);
+  color-scheme: dark light;
+  --nr-bg: #0e0f11;
+  --nr-surface: #141518;
+  --nr-card: #1a1c20;
+  --nr-ink: #ededef;
+  --nr-muted: #92969e;
+  --nr-border: rgba(255, 255, 255, 0.08);
+  --nr-border-strong: rgba(255, 255, 255, 0.15);
+  --nr-accent: #e5a93c;
+  --nr-accent-ink: #111214;
+  --nr-accent-soft: rgba(229, 169, 60, 0.14);
+  --nr-sage: #5e9e7e;
+  --nr-sage-soft: rgba(94, 158, 126, 0.14);
+  --nr-ruler-scrim: rgba(5, 6, 8, 0.62);
+  --nr-ruler-highlight: rgba(229, 169, 60, 0.08);
   accent-color: var(--nr-accent);
 }
 
 [data-reader-theme="white"] {
   color-scheme: light;
-  --nr-bg: #ffffff;
-  --nr-surface: #f8fafc;
+  --nr-bg: #fafafa;
+  --nr-surface: #f2f3f5;
   --nr-card: #ffffff;
-  --nr-ink: #111827;
-  --nr-muted: #4b5563;
-  --nr-border: #e2e8f0;
-  --nr-accent: #4338ca;
+  --nr-ink: #141518;
+  --nr-muted: #5c6068;
+  --nr-border: rgba(20, 21, 24, 0.1);
+  --nr-border-strong: rgba(20, 21, 24, 0.18);
+  --nr-accent: #9a580c;
   --nr-accent-ink: #ffffff;
-  --nr-accent-soft: #eef2ff;
-  --nr-ruler-scrim: rgba(15, 23, 42, 0.22);
-  --nr-ruler-highlight: rgba(67, 56, 202, 0.07);
+  --nr-accent-soft: rgba(154, 88, 12, 0.1);
+  --nr-sage: #2f6f52;
+  --nr-sage-soft: rgba(47, 111, 82, 0.11);
+  --nr-ruler-scrim: rgba(20, 21, 24, 0.2);
+  --nr-ruler-highlight: rgba(154, 88, 12, 0.07);
 }
 
 [data-reader-theme="cream"] {
@@ -38,11 +44,15 @@
   --nr-card: #fdfbf6;
   --nr-ink: #231f1a;
   --nr-muted: #5c5346;
-  --nr-border: #e2d8c5;
-  --nr-accent: #9a4a12;
-  --nr-accent-soft: #f5e6d3;
+  --nr-border: rgba(35, 31, 26, 0.11);
+  --nr-border-strong: rgba(35, 31, 26, 0.2);
+  --nr-accent: #9a580c;
+  --nr-accent-ink: #ffffff;
+  --nr-accent-soft: rgba(154, 88, 12, 0.11);
+  --nr-sage: #2f6f52;
+  --nr-sage-soft: rgba(47, 111, 82, 0.12);
   --nr-ruler-scrim: rgba(45, 34, 20, 0.22);
-  --nr-ruler-highlight: rgba(180, 83, 9, 0.08);
+  --nr-ruler-highlight: rgba(154, 88, 12, 0.08);
 }
 
 [data-reader-theme="mint"] {
@@ -52,25 +62,33 @@
   --nr-card: #f4faf6;
   --nr-ink: #13251c;
   --nr-muted: #395547;
-  --nr-border: #c5decb;
-  --nr-accent: #0f766e;
-  --nr-accent-soft: #d7efe9;
+  --nr-border: rgba(19, 37, 28, 0.12);
+  --nr-border-strong: rgba(19, 37, 28, 0.2);
+  --nr-accent: #1e6b4b;
+  --nr-accent-ink: #ffffff;
+  --nr-accent-soft: rgba(30, 107, 75, 0.12);
+  --nr-sage: #1e6b4b;
+  --nr-sage-soft: rgba(30, 107, 75, 0.12);
   --nr-ruler-scrim: rgba(14, 39, 27, 0.22);
-  --nr-ruler-highlight: rgba(15, 118, 110, 0.08);
+  --nr-ruler-highlight: rgba(30, 107, 75, 0.08);
 }
 
 [data-reader-theme="dark"] {
   color-scheme: dark;
-  --nr-bg: #111418;
-  --nr-surface: #181c22;
-  --nr-card: #1d222a;
-  --nr-ink: #e7ecf3;
-  --nr-muted: #a1acb9;
-  --nr-border: #2d3542;
-  --nr-accent: #818cf8;
-  --nr-accent-soft: #262b4a;
-  --nr-ruler-scrim: rgba(4, 6, 10, 0.56);
-  --nr-ruler-highlight: rgba(129, 140, 248, 0.12);
+  --nr-bg: #0e0f11;
+  --nr-surface: #141518;
+  --nr-card: #1a1c20;
+  --nr-ink: #ededef;
+  --nr-muted: #92969e;
+  --nr-border: rgba(255, 255, 255, 0.08);
+  --nr-border-strong: rgba(255, 255, 255, 0.15);
+  --nr-accent: #e5a93c;
+  --nr-accent-ink: #111214;
+  --nr-accent-soft: rgba(229, 169, 60, 0.14);
+  --nr-sage: #5e9e7e;
+  --nr-sage-soft: rgba(94, 158, 126, 0.14);
+  --nr-ruler-scrim: rgba(5, 6, 8, 0.62);
+  --nr-ruler-highlight: rgba(229, 169, 60, 0.08);
 }
 
 body {
@@ -92,7 +110,7 @@ body {
 
 /* Accessible focus outlines across all themes */
 :where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 3px solid var(--nr-accent);
+  outline: 2.5px solid var(--nr-accent);
   outline-offset: 2px;
 }
 
@@ -128,7 +146,7 @@ input[type="range"].nr-slider {
   input[type="range"].nr-slider {
     -webkit-appearance: none;
     appearance: none;
-    background: var(--nr-border);
+    background: var(--nr-border-strong);
     height: 0.375rem;
     border-radius: 9999px;
   }

@@ -146,7 +146,7 @@ export function QuizCard({
         <button
           type="button"
           onClick={onContinue}
-          className="inline-flex min-h-[2.5rem] items-center gap-2 rounded-xl bg-[var(--nr-accent)] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
+          className="inline-flex min-h-[2.5rem] items-center gap-2 rounded-xl bg-[var(--nr-accent)] px-4 py-2 text-sm font-semibold text-[var(--nr-accent-ink)] shadow-sm hover:opacity-95 cursor-pointer"
         >
           {hasAnswered ? continueLabel : "Skip Checkpoint"}
         </button>

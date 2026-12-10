@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { BookOpenCheck, Layers, Network } from "lucide-react";
+import { BookOpenCheck, Layers, Moon, Network, Sun } from "lucide-react";
 import { NeuroReadLogo } from "@/components/brand/NeuroReadLogo";
 import { AdhdCardDeck } from "@/components/modes/AdhdCardDeck";
 import { ConceptMap } from "@/components/modes/ConceptMap";
@@ -25,7 +25,7 @@ import type {
 } from "@/types/reader";
 
 const DEFAULT_SETTINGS: AccessibilitySettings = {
-  theme: "cream",
+  theme: "dark",
   font: "dyslexic",
   fontSizeRem: 1.15,
   lineHeight: 1.7,
@@ -179,48 +179,79 @@ export default function Home() {
             </div>
           </button>
 
-          {!showLanding ? (
-            <nav aria-label="Reading modes" className="flex items-center gap-1.5">
-              {(
-                [
-                  { id: "standard", label: "Reader", icon: BookOpenCheck },
-                  { id: "adhd", label: "ADHD Cards", icon: Layers },
-                  { id: "map", label: "Visual Map", icon: Network },
-                ] as const
-              ).map(({ id, label, icon: Icon }) => {
-                const active = mode === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      setMode(id);
-                      setActiveSentenceIndex(null);
-                      setActiveWordCharOffset(null);
-                      setTermLookup(null);
-                    }}
-                    className={`inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-semibold cursor-pointer transition-colors ${
-                      active
-                        ? "border-[var(--nr-accent)] bg-[var(--nr-accent)] text-[var(--nr-accent-ink)] shadow-sm"
-                        : "border-[var(--nr-border)] bg-[var(--nr-card)] text-[var(--nr-muted)] hover:text-[var(--nr-ink)]"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                    <span>{label}</span>
-                  </button>
-                );
-              })}
-            </nav>
-          ) : (
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => handleLaunchDemo(DEMO_SAMPLES[0], "standard")}
-              className="inline-flex min-h-[2.35rem] items-center gap-1.5 rounded-xl bg-[var(--nr-accent)] px-4 py-1.5 text-xs sm:text-sm font-semibold text-[var(--nr-accent-ink)] hover:opacity-90 cursor-pointer"
+              aria-pressed={settings.theme === "dark"}
+              aria-label={
+                settings.theme === "dark"
+                  ? "Switch to warm cream light mode"
+                  : "Switch to editorial dark mode"
+              }
+              onClick={() =>
+                setSettings((prev) => ({
+                  ...prev,
+                  theme: prev.theme === "dark" ? "cream" : "dark",
+                }))
+              }
+              className="inline-flex min-h-[2.35rem] items-center gap-1.5 rounded-xl border border-[var(--nr-border)] bg-[var(--nr-card)] px-3 py-1.5 text-xs font-medium text-[var(--nr-muted)] hover:border-[var(--nr-accent)] hover:text-[var(--nr-ink)] cursor-pointer transition-colors"
             >
-              Launch Instant Demo
+              {settings.theme === "dark" ? (
+                <>
+                  <Sun className="h-3.5 w-3.5 text-[var(--nr-accent)]" aria-hidden="true" />
+                  <span className="hidden sm:inline">Cream</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-3.5 w-3.5 text-[var(--nr-accent)]" aria-hidden="true" />
+                  <span className="hidden sm:inline">Dark</span>
+                </>
+              )}
             </button>
-          )}
+
+            {!showLanding ? (
+              <nav aria-label="Reading modes" className="flex items-center gap-1.5">
+                {(
+                  [
+                    { id: "standard", label: "Reader", icon: BookOpenCheck },
+                    { id: "adhd", label: "ADHD Cards", icon: Layers },
+                    { id: "map", label: "Visual Map", icon: Network },
+                  ] as const
+                ).map(({ id, label, icon: Icon }) => {
+                  const active = mode === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        setMode(id);
+                        setActiveSentenceIndex(null);
+                        setActiveWordCharOffset(null);
+                        setTermLookup(null);
+                      }}
+                      className={`inline-flex min-h-[2.35rem] items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-semibold cursor-pointer transition-colors ${
+                        active
+                          ? "border-[var(--nr-accent)] bg-[var(--nr-accent)] text-[var(--nr-accent-ink)] shadow-sm"
+                          : "border-[var(--nr-border)] bg-[var(--nr-card)] text-[var(--nr-muted)] hover:text-[var(--nr-ink)]"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleLaunchDemo(DEMO_SAMPLES[0], "standard")}
+                className="inline-flex min-h-[2.35rem] items-center gap-1.5 rounded-xl bg-[var(--nr-accent)] px-4 py-1.5 text-xs sm:text-sm font-semibold text-[var(--nr-accent-ink)] hover:opacity-90 cursor-pointer"
+              >
+                Launch Instant Demo
+              </button>
+            )}
+          </div>
         </div>
       </header>
 

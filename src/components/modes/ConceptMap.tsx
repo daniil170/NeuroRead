@@ -35,20 +35,20 @@ const CATEGORY_META: Record<
   mechanism: {
     label: "Mechanism",
     badge: "⚙ Mechanism",
-    border: "#0284c7",
-    fill: "rgba(2, 132, 199, 0.12)",
+    border: "#5E9E7E",
+    fill: "rgba(94, 158, 126, 0.14)",
   },
   outcome: {
     label: "Outcome",
     badge: "✦ Outcome",
-    border: "#059669",
-    fill: "rgba(5, 150, 105, 0.12)",
+    border: "#8E96A4",
+    fill: "rgba(142, 150, 164, 0.14)",
   },
   example: {
     label: "Context / Constraint",
     badge: "◆ Context",
-    border: "#d97706",
-    fill: "rgba(217, 119, 6, 0.12)",
+    border: "#C98D3B",
+    fill: "rgba(201, 141, 59, 0.14)",
   },
 };
 
@@ -373,7 +373,7 @@ export function ConceptMap({ document, onUpdateConceptMap }: ConceptMapProps) {
                       textAnchor="middle"
                       fontSize="10"
                       fontWeight="700"
-                      fill={isSelected ? "#ffffff" : meta.border}
+                      fill={isSelected ? "var(--nr-accent-ink)" : meta.border}
                     >
                       {meta.badge}
                     </text>
@@ -383,7 +383,7 @@ export function ConceptMap({ document, onUpdateConceptMap }: ConceptMapProps) {
                       textAnchor="middle"
                       fontSize="13"
                       fontWeight="700"
-                      fill={isSelected ? "#ffffff" : "var(--nr-ink)"}
+                      fill={isSelected ? "var(--nr-accent-ink)" : "var(--nr-ink)"}
                     >
                       {node.label}
                     </text>

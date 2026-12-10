@@ -282,7 +282,7 @@ export function AdhdCardDeck({
                       !completedQuizIds.has(q.id)
                   )
                 }
-                className="inline-flex min-h-[2.75rem] items-center gap-2 rounded-xl bg-[var(--nr-accent)] px-5 py-2 text-sm font-semibold text-white shadow-sm disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed hover:opacity-95"
+                className="inline-flex min-h-[2.75rem] items-center gap-2 rounded-xl bg-[var(--nr-accent)] px-5 py-2 text-sm font-semibold text-[var(--nr-accent-ink)] shadow-sm disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed hover:opacity-95"
               >
                 {isLastCard &&
                 document.quizzes.some(

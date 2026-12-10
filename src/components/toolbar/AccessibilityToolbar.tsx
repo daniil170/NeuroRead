@@ -28,10 +28,10 @@ const THEME_OPTIONS: {
   swatch: string;
   ring: string;
 }[] = [
-  { id: "white", label: "White", swatch: "#FFFFFF", ring: "#CBD5E1" },
+  { id: "white", label: "White", swatch: "#FAFAFA", ring: "#CBD5E1" },
   { id: "cream", label: "Cream", swatch: "#FAF6EE", ring: "#D6C7AC" },
   { id: "mint", label: "Mint", swatch: "#EBF5EE", ring: "#9ED0B1" },
-  { id: "dark", label: "Dark", swatch: "#111418", ring: "#475569" },
+  { id: "dark", label: "Dark", swatch: "#0E0F11", ring: "#454952" },
 ];
 
 const FONT_OPTIONS: { id: ReaderFont; label: string; hint: string }[] = [

@@ -191,7 +191,7 @@ export function AudioPlayer({
           <button
             type="button"
             onClick={handlePlayPause}
-            className="inline-flex min-h-[2.25rem] items-center gap-1.5 rounded-xl bg-[var(--nr-accent)] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs cursor-pointer hover:opacity-95"
+            className="inline-flex min-h-[2.25rem] items-center gap-1.5 rounded-xl bg-[var(--nr-accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--nr-accent-ink)] shadow-xs cursor-pointer hover:opacity-95"
           >
             {status === "playing" ? (
               <>
