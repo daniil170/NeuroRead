@@ -12,8 +12,10 @@ import {
   TermPopover,
   type TermLookupState,
 } from "@/components/reader/TermPopover";
+import { TldrBar } from "@/components/reader/TldrBar";
 import { AccessibilityToolbar } from "@/components/toolbar/AccessibilityToolbar";
 import { DocumentPicker } from "@/components/toolbar/DocumentPicker";
+import { FocusTimerBar } from "@/components/toolbar/FocusTimerBar";
 import { DEMO_SAMPLES } from "@/data/demoSamples";
 import { parsePdfToDocument } from "@/lib/pdfParser";
 import { splitIntoSentences } from "@/lib/textChunker";
@@ -279,6 +281,8 @@ export default function Home() {
               pdfError={pdfError}
             />
 
+            <FocusTimerBar />
+
             <div className="sticky top-3 z-30 space-y-2.5">
               <AccessibilityToolbar settings={settings} onChange={setSettings} />
               {mode !== "map" && (
@@ -294,6 +298,14 @@ export default function Home() {
                 />
               )}
             </div>
+
+            {mode !== "map" && (
+              <TldrBar
+                key={activeDoc.id}
+                document={activeDoc}
+                targetLanguage={settings.targetLanguage}
+              />
+            )}
 
             <div onMouseUp={mode !== "map" ? handleReaderMouseUp : undefined}>
               {mode === "standard" && (
