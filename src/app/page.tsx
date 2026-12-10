@@ -3,14 +3,21 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { BookOpenCheck, BrainCircuit, Layers, Network } from "lucide-react";
 import { AdhdCardDeck } from "@/components/modes/AdhdCardDeck";
+import { ConceptMap } from "@/components/modes/ConceptMap";
 import { StandardView } from "@/components/modes/StandardView";
 import { AudioPlayer } from "@/components/reader/AudioPlayer";
+import {
+  TermPopover,
+  type TermLookupState,
+} from "@/components/reader/TermPopover";
 import { AccessibilityToolbar } from "@/components/toolbar/AccessibilityToolbar";
 import { DocumentPicker } from "@/components/toolbar/DocumentPicker";
 import { DEMO_SAMPLES } from "@/data/demoSamples";
+import { parsePdfToDocument } from "@/lib/pdfParser";
 import { splitIntoSentences } from "@/lib/textChunker";
 import type {
   AccessibilitySettings,
+  ConceptGraph,
   ReaderDocument,
   ReaderMode,
 } from "@/types/reader";
@@ -39,6 +46,9 @@ export default function Home() {
   const [activeWordCharOffset, setActiveWordCharOffset] = useState<
     number | null
   >(null);
+  const [termLookup, setTermLookup] = useState<TermLookupState | null>(null);
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-reader-theme", settings.theme);
@@ -49,6 +59,23 @@ export default function Home() {
     setAdhdCardIndex(0);
     setActiveSentenceIndex(null);
     setActiveWordCharOffset(null);
+    setTermLookup(null);
+    setPdfError(null);
+  };
+
+  const handlePdfUpload = async (file: File) => {
+    setPdfLoading(true);
+    setPdfError(null);
+    try {
+      const parsedDoc = await parsePdfToDocument(file);
+      handleSelectDocument(parsedDoc);
+    } catch (err) {
+      setPdfError(
+        err instanceof Error ? err.message : "Failed to parse PDF file."
+      );
+    } finally {
+      setPdfLoading(false);
+    }
   };
 
   const handleActiveSpeechChange = useCallback(
@@ -58,6 +85,43 @@ export default function Home() {
     },
     []
   );
+
+  const handleWordClick = useCallback((word: string, rect: DOMRect) => {
+    setTermLookup({
+      selection: word,
+      anchorRect: {
+        top: rect.top,
+        left: rect.left,
+        bottom: rect.bottom,
+        width: rect.width,
+      },
+    });
+  }, []);
+
+  const handleReaderMouseUp = useCallback(() => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed) return;
+    const text = sel.toString().trim();
+    if (text.length < 3 || text.length > 200) return;
+
+    const range = sel.getRangeAt(0);
+    const rect = range.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return;
+
+    setTermLookup({
+      selection: text,
+      anchorRect: {
+        top: rect.top,
+        left: rect.left,
+        bottom: rect.bottom,
+        width: rect.width,
+      },
+    });
+  }, []);
+
+  const handleUpdateConceptMap = useCallback((nextMap: ConceptGraph) => {
+    setActiveDoc((prev) => ({ ...prev, conceptMap: nextMap }));
+  }, []);
 
   const ttsSentences = useMemo(() => {
     if (mode === "adhd") {
@@ -116,6 +180,7 @@ export default function Home() {
                     setMode(id);
                     setActiveSentenceIndex(null);
                     setActiveWordCharOffset(null);
+                    setTermLookup(null);
                   }}
                   className={`inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-semibold cursor-pointer transition-colors ${
                     active
@@ -141,6 +206,9 @@ export default function Home() {
           demos={DEMO_SAMPLES}
           activeDocId={activeDoc.id}
           onSelectDocument={handleSelectDocument}
+          onPdfFileSelected={handlePdfUpload}
+          pdfLoading={pdfLoading}
+          pdfError={pdfError}
         />
 
         <div className="sticky top-3 z-30 space-y-2.5">
@@ -159,33 +227,46 @@ export default function Home() {
           )}
         </div>
 
-        {mode === "standard" && (
-          <StandardView
-            document={activeDoc}
-            settings={settings}
-            activeSentenceIndex={activeSentenceIndex}
-            activeWordCharOffset={activeWordCharOffset}
-          />
-        )}
+        <div onMouseUp={mode !== "map" ? handleReaderMouseUp : undefined}>
+          {mode === "standard" && (
+            <StandardView
+              document={activeDoc}
+              settings={settings}
+              activeSentenceIndex={activeSentenceIndex}
+              activeWordCharOffset={activeWordCharOffset}
+              onWordClick={handleWordClick}
+            />
+          )}
 
-        {mode === "adhd" && (
-          <AdhdCardDeck
-            key={activeDoc.id}
-            document={activeDoc}
-            settings={settings}
-            activeCardIndex={adhdCardIndex}
-            onCardIndexChange={setAdhdCardIndex}
-            activeSentenceIndex={activeSentenceIndex}
-            activeWordCharOffset={activeWordCharOffset}
-          />
-        )}
+          {mode === "adhd" && (
+            <AdhdCardDeck
+              key={activeDoc.id}
+              document={activeDoc}
+              settings={settings}
+              activeCardIndex={adhdCardIndex}
+              onCardIndexChange={setAdhdCardIndex}
+              activeSentenceIndex={activeSentenceIndex}
+              activeWordCharOffset={activeWordCharOffset}
+              onWordClick={handleWordClick}
+            />
+          )}
 
-        {mode === "map" && (
-          <div className="rounded-2xl border border-[var(--nr-border)] bg-[var(--nr-card)] p-8 text-center text-sm text-[var(--nr-muted)]">
-            Interactive Visual Concept Map is coming in Stage 4.
-          </div>
-        )}
+          {mode === "map" && (
+            <ConceptMap
+              key={activeDoc.id}
+              document={activeDoc}
+              onUpdateConceptMap={handleUpdateConceptMap}
+            />
+          )}
+        </div>
       </main>
+
+      <TermPopover
+        lookup={termLookup}
+        activeDoc={activeDoc}
+        targetLanguage={settings.targetLanguage}
+        onClose={() => setTermLookup(null)}
+      />
     </div>
   );
 }
