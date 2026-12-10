@@ -1,26 +1,153 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+  --nr-bg: #ffffff;
+  --nr-surface: #f8fafc;
+  --nr-card: #ffffff;
+  --nr-ink: #111827;
+  --nr-muted: #4b5563;
+  --nr-border: #e2e8f0;
+  --nr-accent: #4338ca;
+  --nr-accent-soft: #eef2ff;
+  --nr-ruler-scrim: rgba(15, 23, 42, 0.24);
+  --nr-ruler-highlight: rgba(99, 102, 241, 0.08);
+  accent-color: var(--nr-accent);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+[data-reader-theme="white"] {
+  color-scheme: light;
+  --nr-bg: #ffffff;
+  --nr-surface: #f8fafc;
+  --nr-card: #ffffff;
+  --nr-ink: #111827;
+  --nr-muted: #4b5563;
+  --nr-border: #e2e8f0;
+  --nr-accent: #4338ca;
+  --nr-accent-soft: #eef2ff;
+  --nr-ruler-scrim: rgba(15, 23, 42, 0.22);
+  --nr-ruler-highlight: rgba(67, 56, 202, 0.07);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+[data-reader-theme="cream"] {
+  color-scheme: light;
+  --nr-bg: #faf6ee;
+  --nr-surface: #f2ebdc;
+  --nr-card: #fdfbf6;
+  --nr-ink: #231f1a;
+  --nr-muted: #5c5346;
+  --nr-border: #e2d8c5;
+  --nr-accent: #9a4a12;
+  --nr-accent-soft: #f5e6d3;
+  --nr-ruler-scrim: rgba(45, 34, 20, 0.22);
+  --nr-ruler-highlight: rgba(180, 83, 9, 0.08);
+}
+
+[data-reader-theme="mint"] {
+  color-scheme: light;
+  --nr-bg: #ebf5ee;
+  --nr-surface: #deede3;
+  --nr-card: #f4faf6;
+  --nr-ink: #13251c;
+  --nr-muted: #395547;
+  --nr-border: #c5decb;
+  --nr-accent: #0f766e;
+  --nr-accent-soft: #d7efe9;
+  --nr-ruler-scrim: rgba(14, 39, 27, 0.22);
+  --nr-ruler-highlight: rgba(15, 118, 110, 0.08);
+}
+
+[data-reader-theme="dark"] {
+  color-scheme: dark;
+  --nr-bg: #111418;
+  --nr-surface: #181c22;
+  --nr-card: #1d222a;
+  --nr-ink: #e7ecf3;
+  --nr-muted: #a1acb9;
+  --nr-border: #2d3542;
+  --nr-accent: #818cf8;
+  --nr-accent-soft: #262b4a;
+  --nr-ruler-scrim: rgba(4, 6, 10, 0.56);
+  --nr-ruler-highlight: rgba(129, 140, 248, 0.12);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--nr-bg);
+  color: var(--nr-ink);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  .nr-theme-transition {
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease;
+  }
+}
+
+/* Accessible focus outlines across all themes */
+:where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--nr-accent);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  :where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid Highlight;
+  }
+  [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* Visually hidden utility per Modern Web Guidance */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Native slider styling with accent-color + fallback */
+input[type="range"].nr-slider {
+  accent-color: var(--nr-accent);
+  cursor: pointer;
+}
+
+@supports not (accent-color: auto) {
+  input[type="range"].nr-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--nr-border);
+    height: 0.375rem;
+    border-radius: 9999px;
+  }
+  input[type="range"].nr-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    background: var(--nr-accent);
+  }
+}
+
+.font-reader-sans {
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.font-reader-dyslexic {
+  font-family: var(--font-dyslexic), var(--font-sans), sans-serif;
+}
+
+.font-reader-mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
 }
