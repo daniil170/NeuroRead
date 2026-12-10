@@ -189,6 +189,9 @@ export function DocumentPicker({
       <dialog
         ref={dialogRef}
         aria-labelledby="paste-dialog-title"
+        onClick={(e) => {
+          if (e.target === dialogRef.current) closePasteDialog();
+        }}
         className="m-auto w-[min(92vw,36rem)] rounded-2xl border border-[var(--nr-border)] bg-[var(--nr-card)] p-6 text-[var(--nr-ink)] shadow-xl backdrop:bg-black/45 backdrop:backdrop-blur-xs"
       >
         <form onSubmit={handleCreateCustom} className="space-y-4">

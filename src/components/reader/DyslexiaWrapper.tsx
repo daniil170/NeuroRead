@@ -38,6 +38,14 @@ export function DyslexiaWrapper({
       }}
     >
       <ReadingRuler enabled={settings.rulerEnabled} containerRef={containerRef} />
+      {settings.rulerEnabled && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-4 top-3 z-20 rounded-full border border-[var(--nr-border)] bg-[var(--nr-card)]/90 px-2.5 py-0.5 text-[11px] font-medium text-[var(--nr-muted)] shadow-xs"
+        >
+          Reading Ruler · Move mouse or ↑ / ↓
+        </div>
+      )}
       <div className="relative z-0 mx-auto max-w-[65ch] text-pretty">
         {children}
       </div>
