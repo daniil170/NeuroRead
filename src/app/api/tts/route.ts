@@ -1,13 +1,21 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
+
+export const maxDuration = 30;
 
 const DEFAULT_VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"; // George — warm, clear narrator
 
 export async function GET() {
+  await connection();
   const hasKey = Boolean(process.env.ELEVENLABS_API_KEY?.trim());
-  return NextResponse.json({
-    available: hasKey,
-    provider: hasKey ? "elevenlabs" : "browser",
-  });
+  return NextResponse.json(
+    {
+      available: hasKey,
+      provider: hasKey ? "elevenlabs" : "browser",
+    },
+    {
+      headers: { "Cache-Control": "no-store" },
+    }
+  );
 }
 
 export async function POST(request: Request) {

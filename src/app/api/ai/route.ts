@@ -15,6 +15,8 @@ import type {
   TargetLanguage,
 } from "@/types/reader";
 
+export const maxDuration = 30;
+
 function findGlossaryMatch(selection: string): GlossaryEntry | null {
   const normalized = selection.trim().toLowerCase();
   if (!normalized) return null;
